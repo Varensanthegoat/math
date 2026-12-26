@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trivia & Calculateur — La droite dans le plan (Tronc Commun)</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- KaTeX for math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .option-btn {
+      transition: transform 140ms ease, border-color 140ms ease, background-color 140ms ease;
+    }
+    .option-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .option-btn:active:not(:disabled) { transform: translateY(0); }
+    .katex { font-size: 1.03em; }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <p>Made by Varensan</p>
+      <button id="homeLogoBtn" class="flex items-center gap-3 text-left group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 flex items-center justify-center text-white font-mono font-bold shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+          (D)
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold tracking-tight leading-none">
+            La droite dans le plan
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">
+            Trivia &amp; Calculateur • Tronc Commun
+          </div>
+        </div>
+      </button>
+
+      <!-- Top Navigation Tabs -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl">
+        <button data-tab="trivia" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+          Trivia
+        </button>
+        <button data-tab="calculator" class="nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+          Calculateur de droite
+        </button>
+      </nav>
+
+      <!-- Profile / Avatar + Actions -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div class="flex items-center gap-2 px-2.5 py-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200/70 dark:border-slate-700/70">
+          <img
+            id="headerAvatarImg"
+            src=""
+            alt="Avatar utilisateur"
+            class="w-7 h-7 rounded-full object-cover border border-indigo-500/40 bg-indigo-600"
+          />
+          <div class="hidden sm:block leading-tight">
+            <div id="headerUserName" class="text-[11px] font-bold">Élève TC</div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+              Record <span id="headerBestScore">0</span>
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="statsModalBtn"
+          class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors"
+        >
+          Stats
+        </button>
+
+        <button
+          id="themeToggleBtn"
+          aria-label="Basculer le thème"
+          class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-sm transition-colors"
+        >
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Tabs -->
+    <div class="md:hidden border-t border-slate-200/70 dark:border-slate-800/70 px-4 py-2 flex gap-2 bg-white/95 dark:bg-slate-900/95">
+      <button data-tab="trivia" class="nav-tab flex-1 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">
+        Trivia
+      </button>
+      <button data-tab="calculator" class="nav-tab flex-1 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+        Calculateur de droite
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Toast Banner -->
+    <div id="toastBanner" class="hidden px-4 py-3 rounded-2xl bg-indigo-600 text-white text-sm font-medium shadow-lg flex items-center justify-between">
+      <span id="toastText"></span>
+      <button id="toastClose" class="ml-4 text-white/80 hover:text-white font-bold">✕</button>
+    </div>
+
+    <!-- ==================== TAB 1: TRIVIA ==================== -->
+    <div id="triviaSection">
+      <!-- LOBBY -->
+      <section id="lobbyView" class="space-y-6">
+        <!-- Hero + Profile / Avatar Import Card -->
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm">
+          <div class="grid lg:grid-cols-12 gap-6 items-center">
+            <div class="lg:col-span-7 space-y-3">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-xs font-bold border border-indigo-200/70 dark:border-indigo-800/70">
+                <span>⚡ Trivia Interactif</span>
+                <span>•</span>
+                <span>10 Questions Tronc Commun</span>
+              </div>
+              <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
+                La droite dans le plan
+              </h1>
+              <p class="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-2xl leading-relaxed">
+                Équations cartésiennes, vecteurs directeurs, représentations paramétriques, positions relatives, intersections, pentes et paramètre $m$.
+              </p>
+
+              <!-- Profile & Avatar Import Bar -->
+              <div class="pt-2 flex flex-wrap items-center gap-3">
+                <img
+                  id="lobbyAvatarImg"
+                  src=""
+                  alt="Avatar"
+                  class="w-12 h-12 rounded-2xl object-cover border-2 border-indigo-500/50 bg-indigo-600 shrink-0"
+                />
+                <div class="flex-1 min-w-[160px] max-w-[220px]">
+                  <label for="profileNameInput" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Pseudo
+                  </label>
+                  <input
+                    id="profileNameInput"
+                    type="text"
+                    maxlength="24"
+                    placeholder="Ton prénom / pseudo"
+                    class="w-full mt-0.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-semibold"
+                  />
+                </div>
+                <label class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold cursor-pointer transition-colors">
+                  Importer un avatar
+                  <input id="avatarFileInput" type="file" accept="image/*" class="hidden" />
+                </label>
+                <button
+                  id="resetAvatarBtn"
+                  type="button"
+                  class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors"
+                >
+                  Réinitialiser
+                </button>
+              </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-4">
+                <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Meilleur score</div>
+                <div id="lobbyBestScore" class="text-2xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400 mt-1">0</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-4">
+                <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Série actuelle</div>
+                <div id="lobbyCurrentStreak" class="text-2xl font-extrabold font-mono text-amber-500 mt-1">0×</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-4">
+                <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Meilleure série</div>
+                <div id="lobbyBestStreak" class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-1">0×</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 p-4">
+                <div class="text-xs text-slate-500 dark:text-slate-400 font-medium">Précision</div>
+                <div id="lobbyAccuracy" class="text-2xl font-extrabold font-mono mt-1">0%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode Révision Ciblée Banner -->
+        <div class="rounded-3xl border border-amber-300/80 dark:border-amber-700/70 bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-950/40 dark:to-orange-950/30 p-5 sm:p-6">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-bold uppercase tracking-wide">
+                  Mode Révision Ciblée
+                </span>
+                <span class="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                  10 questions clés de ton quiz précédent (erreurs &amp; ignorées)
+                </span>
+              </div>
+              <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+                Reprends les notions à consolider
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                Inclut : vecteur directeur de $2x-3y+5=0$, droite $(AB)$, $A(2,-1)$ &amp; $\vec{u}(3,2)$, appartenance à $3x+2y-4=0$, paramétrique $\leftrightarrow$ cartésienne, parallélisme, intersection, pente et paramètre $m$.
+              </p>
+            </div>
+            <button
+              id="startTargetedBtn"
+              class="shrink-0 px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md shadow-amber-500/25 transition-all"
+            >
+              Lancer Mode Révision Ciblée →
+            </button>
+          </div>
+        </div>
+
+        <!-- Session Config -->
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-bold">Partie libre</h2>
+            <button
+              id="openCalcFromLobbyBtn"
+              class="px-4 py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 text-xs font-bold transition-colors"
+            >
+              Ouvrir le Calculateur de droite →
+            </button>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-4">
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold">Chronomètre (30s)</div>
+                <div class="text-xs text-slate-500">Bonus vitesse</div>
+              </div>
+              <input id="timerToggle" type="checkbox" checked class="w-5 h-5 accent-indigo-600 rounded cursor-pointer" />
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 dark:border-slate-800 p-4 flex items-center justify-between">
+              <div>
+                <div class="text-sm font-bold">Ordre aléatoire</div>
+                <div class="text-xs text-slate-500">Mélanger les 10 QCM</div>
+              </div>
+              <input id="shuffleToggle" type="checkbox" checked class="w-5 h-5 accent-indigo-600 rounded cursor-pointer" />
+            </div>
+
+            <button
+              id="startQuizBtn"
+              class="py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-700 hover:to-cyan-700 text-white font-extrabold text-sm shadow-lg shadow-indigo-500/25 transition-all"
+            >
+              Commencer le Trivia (10 Q) →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUIZ VIEW -->
+      <section id="quizView" class="hidden space-y-5">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span id="qCounterBadge" class="px-3 py-1 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-mono text-xs font-bold">
+              Q 1/10
+            </span>
+            <span id="qThemeBadge" class="px-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+              Thème
+            </span>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Score</div>
+              <div id="hudScore" class="font-mono font-extrabold text-base text-indigo-600 dark:text-indigo-400">0</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Série</div>
+              <div id="hudStreak" class="font-mono font-extrabold text-base text-amber-500">0×</div>
+            </div>
+            <div id="timerBox" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold text-sm min-w-[68px] text-center">
+              30s
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-600 to-cyan-500 transition-all duration-300" style="width: 10%"></div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6 shadow-sm">
+          <div id="targetedIndicator" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-bold">
+            🎯 Mode Révision Ciblée
+          </div>
+
+          <h2 id="questionText" class="text-lg sm:text-2xl font-bold leading-snug"></h2>
+          <div id="optionsGrid" class="grid sm:grid-cols-2 gap-3.5"></div>
+
+          <div id="feedbackPanel" class="hidden pt-4 border-t border-slate-200 dark:border-slate-800 grid lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7 space-y-3">
+              <div id="feedbackBanner" class="p-4 rounded-2xl font-bold text-sm sm:text-base"></div>
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1.5">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Correction détaillée
+                </div>
+                <div id="explanationText" class="text-sm leading-relaxed text-slate-700 dark:text-slate-200"></div>
+              </div>
+              <div class="flex flex-wrap gap-3 pt-1">
+                <button id="nextQuestionBtn" class="px-6 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-colors">
+                  Question suivante →
+                </button>
+                <button id="quitQuizBtn" class="px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-semibold transition-colors">
+                  Quitter
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3">
+              <div class="flex items-center justify-between mb-2 px-1">
+                <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Repère $(O, \vec{i}, \vec{j})$</span>
+                <span id="vizLegend" class="text-[11px] text-slate-400 font-mono"></span>
+              </div>
+              <svg id="quizPlaneSvg" viewBox="-6 -6 12 12" class="w-full h-56 sm:h-60 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUMMARY VIEW -->
+      <section id="summaryView" class="hidden space-y-6">
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 text-center space-y-5">
+          <div id="summaryBadge" class="inline-flex px-4 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-xs font-extrabold uppercase tracking-wider">
+            Session terminée
+          </div>
+          <h2 class="text-3xl font-extrabold">Bilan du Trivia</h2>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl mx-auto">
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+              <div class="text-xs text-slate-500">Score</div>
+              <div id="sumScore" class="text-2xl font-extrabold font-mono text-indigo-600 dark:text-indigo-400 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+              <div class="text-xs text-slate-500">Précision</div>
+              <div id="sumAccuracy" class="text-2xl font-extrabold font-mono text-emerald-600 dark:text-emerald-400 mt-1">0%</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+              <div class="text-xs text-slate-500">Meilleure série</div>
+              <div id="sumStreak" class="text-2xl font-extrabold font-mono text-amber-500 mt-1">0×</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+              <div class="text-xs text-slate-500">Bonnes réponses</div>
+              <div id="sumCorrect" class="text-2xl font-extrabold font-mono mt-1">0/0</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button id="replayMissedBtn" class="hidden px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md transition-colors">
+              Rejouer les questions ratées
+            </button>
+            <button id="playAgainBtn" class="px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md transition-colors">
+              Nouvelle partie
+            </button>
+            <button id="backLobbyBtn" class="px-5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm transition-colors">
+              Retour au menu
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
+          <h3 class="text-lg font-bold">Correction détaillée</h3>
+          <div id="reviewList" class="space-y-3"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== TAB 2: CALCULATEUR DE DROITE ==================== -->
+    <section id="calculatorSection" class="hidden space-y-6">
+      <div class="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-50 dark:bg-cyan-950/70 text-cyan-700 dark:text-cyan-300 text-xs font-bold mb-2">
+              🧮 Outil Tronc Commun
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Calculateur de droite</h1>
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+              Calcule l'équation cartésienne simplifiée (PGCD) et la représentation paramétrique.
+            </p>
+          </div>
+
+          <!-- Mode Switcher -->
+          <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-2xl shrink-0">
+            <button id="modePointVecBtn" class="calc-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm">
+              Point + Vecteur $\vec{u}$
+            </button>
+            <button id="modeTwoPointsBtn" class="calc-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300">
+              Deux points $A, B$
+            </button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <!-- Inputs & Results -->
+          <div class="lg:col-span-7 space-y-5">
+            <!-- Mode 1: Point A + Vector u -->
+            <div id="formPointVec" class="grid sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  Point $A(x_A, y_A)$
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-500">$x_A$</label>
+                    <input id="pv_xA" type="number" step="any" value="2" class="calc-input w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-500">$y_A$</label>
+                    <input id="pv_yA" type="number" step="any" value="-1" class="calc-input w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                  Vecteur directeur $\vec{u}(u_x, u_y)$
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-500">$u_x$</label>
+                    <input id="pv_ux" type="number" step="any" value="3" class="calc-input w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-500">$u_y$</label>
+                    <input id="pv_uy" type="number" step="any" value="2" class="calc-input w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mode 2: Two Points A & B -->
+            <div id="formTwoPoints" class="hidden grid sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  Point $A(x_A, y_A)$
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-500">$x_A$</label>
+                    <input id="tp_xA" type="number" step="any" value="1" class="calc-input w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-500">$y_A$</label>
+                    <input id="tp_yA" type="number" step="any" value="2" class="calc-input w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
+                <div class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                  Point $B(x_B, y_B)$
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-500">$x_B$</label>
+                    <input id="tp_xB" type="number" step="any" value="3" class="calc-input w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] font-semibold text-slate-500">$y_B$</label>
+                    <input id="tp_yB" type="number" step="any" value="6" class="calc-input w-full mt-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 font-mono text-sm" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="calcError" class="hidden p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/60 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm font-semibold"></div>
+
+            <!-- Results Cards -->
+            <div id="calcResults" class="grid sm:grid-cols-2 gap-4">
+              <div class="p-5 rounded-2xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/50 dark:bg-indigo-950/30 space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                  Équation cartésienne (PGCD)
+                </div>
+                <div id="calcCartesian" class="text-lg font-extrabold font-mono text-slate-900 dark:text-white"></div>
+                <div id="calcDirVec" class="text-xs text-slate-600 dark:text-slate-300"></div>
+              </div>
+
+              <div class="p-5 rounded-2xl border border-cyan-200 dark:border-cyan-800 bg-cyan-50/50 dark:bg-cyan-950/30 space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
+                  Représentation paramétrique
+                </div>
+                <div id="calcParametric" class="text-sm font-mono font-bold text-slate-900 dark:text-white leading-relaxed"></div>
+              </div>
+            </div>
+
+            <!-- Step-by-step determinant -->
+            <div class="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Calcul étape par étape (déterminant)
+              </div>
+              <div id="calcSteps" class="text-sm leading-relaxed text-slate-700 dark:text-slate-200"></div>
+            </div>
+          </div>
+
+          <!-- Live SVG Plane -->
+          <div class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 dark:text-slate-200">Aperçu géométrique en direct</span>
+              <span id="calcVizInfo" class="text-[11px] font-mono text-slate-400"></span>
+            </div>
+            <svg id="calcPlaneSvg" viewBox="-6 -6 12 12" class="w-full h-72 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Stats Modal -->
+  <div id="statsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Statistiques &amp; Profil</h3>
+        <button id="closeStatsBtn" class="w-8 h-8 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-sm">
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800">
+          <div class="text-xs text-slate-500">Meilleur score</div>
+          <div id="modalBestScore" class="text-xl font-mono font-extrabold text-indigo-600 dark:text-indigo-400">0</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800">
+          <div class="text-xs text-slate-500">Série actuelle</div>
+          <div id="modalCurrentStreak" class="text-xl font-mono font-extrabold text-amber-500">0×</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800">
+          <div class="text-xs text-slate-500">Meilleure série</div>
+          <div id="modalBestStreak" class="text-xl font-mono font-extrabold text-emerald-600 dark:text-emerald-400">0×</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800">
+          <div class="text-xs text-slate-500">Questions tentées</div>
+          <div id="modalTotalAnswered" class="text-xl font-mono font-extrabold">0</div>
+        </div>
+      </div>
+      <div class="flex justify-between gap-3">
+        <button id="resetStatsBtn" class="px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-xs font-bold">
+          Réinitialiser
+        </button>
+        <button id="closeStatsBtn2" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">
+          Fermer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 10 TRIVIA QUESTIONS (Matching user's previous quiz & targeted review)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 'q1',
+        theme: 'Vecteur directeur',
+        question: 'Soit la droite $(D)$ d\'équation cartésienne $2x - 3y + 5 = 0$. Quel est un vecteur directeur de $(D)$ ?',
+        options: ['$\\vec{u}(3, 2)$', '$\\vec{u}(2, -3)$', '$\\vec{u}(-3, -2)$', '$\\vec{u}(2, 3)$'],
+        correctIndex: 0,
+        explanation: 'Pour $ax + by + c = 0$, un vecteur directeur est $\\vec{u}(-b, a)$. Ici $a = 2$ et $b = -3$, donc $\\vec{u}(3, 2)$.',
+        viz: { lines: [{ a: 2, b: -3, c: 5, color: '#4f46e5', label: '(D)' }], vectors: [{ x0: -1, y0: 1, dx: 3, dy: 2, color: '#f59e0b' }] }
+      },
+      {
+        id: 'q2',
+        theme: 'Équation cartésienne',
+        question: 'Quelle est une équation cartésienne de la droite $(AB)$ passant par $A(1, 2)$ et $B(3, 6)$ ?',
+        options: ['$2x - y = 0$', '$x - 2y + 3 = 0$', '$2x + y - 4 = 0$', '$x + 2y - 5 = 0$'],
+        correctIndex: 0,
+        explanation: '$\\overrightarrow{AB}(2, 4)$ dirige $(AB)$. $\\det(\\overrightarrow{AM}, \\overrightarrow{AB}) = 4(x-1) - 2(y-2) = 0 \\iff 2x - y = 0$.',
+        viz: { lines: [{ a: 2, b: -1, c: 0, color: '#4f46e5', label: '(AB)' }], points: [{ x: 1, y: 2, color: '#06b6d4', label: 'A' }, { x: 3, y: 6, color: '#f59e0b', label: 'B' }] }
+      },
+      {
+        id: 'q3',
+        theme: 'Équation cartésienne',
+        question: 'Quelle est une équation cartésienne de la droite passant par $A(2, -1)$ et de vecteur directeur $\\vec{u}(3, 2)$ ?',
+        options: ['$2x - 3y - 7 = 0$', '$2x + 3y - 1 = 0$', '$3x - 2y - 8 = 0$', '$2x - 3y + 7 = 0$'],
+        correctIndex: 0,
+        explanation: 'On pose $2x - 3y + c = 0$. Avec $A(2, -1)$ : $2(2) - 3(-1) + c = 0 \\implies c = -7$.',
+        viz: { lines: [{ a: 2, b: -3, c: -7, color: '#4f46e5', label: '(D)' }], points: [{ x: 2, y: -1, color: '#f59e0b', label: 'A' }] }
+      },
+      {
+        id: 'q4',
+        theme: 'Appartenance',
+        question: 'Parmi les points suivants, lequel appartient à la droite $(D) : 3x + 2y - 4 = 0$ ?',
+        options: ['$(2, -1)$', '$(1, 2)$', '$(0, 1)$', '$(-2, 1)$'],
+        correctIndex: 0,
+        explanation: 'Pour $(2, -1)$ : $3(2) + 2(-1) - 4 = 6 - 2 - 4 = 0$.',
+        viz: { lines: [{ a: 3, b: 2, c: -4, color: '#4f46e5', label: '(D)' }], points: [{ x: 2, y: -1, color: '#10b981', label: 'M' }] }
+      },
+      {
+        id: 'q5',
+        theme: 'Paramétrique → Cartésienne',
+        question: 'Soit $(D)$ de représentation paramétrique $\\begin{cases} x = 1 + 2t \\\\ y = -3 + t \\end{cases}$ ($t \\in \\mathbb{R}$). Quelle est son équation cartésienne ?',
+        options: ['$x - 2y - 7 = 0$', '$2x - y - 5 = 0$', '$x + 2y + 5 = 0$', '$x - 2y + 7 = 0$'],
+        correctIndex: 0,
+        explanation: '$t = y + 3 \\implies x = 1 + 2(y + 3) = 2y + 7 \\iff x - 2y - 7 = 0$.',
+        viz: { lines: [{ a: 1, b: -2, c: -7, color: '#4f46e5', label: '(D)' }], points: [{ x: 1, y: -3, color: '#06b6d4', label: 'A' }] }
+      },
+      {
+        id: 'q6',
+        theme: 'Vecteur directeur',
+        question: 'Quel est un vecteur directeur de la droite définie par $\\begin{cases} x = 4 - 3t \\\\ y = -2 + 5t \\end{cases}$ ($t \\in \\mathbb{R}$) ?',
+        options: ['$\\vec{u}(-3, 5)$', '$\\vec{u}(4, -2)$', '$\\vec{u}(5, 3)$', '$\\vec{u}(3, -5)$'],
+        correctIndex: 0,
+        explanation: 'Les coefficients de $t$ donnent directement un vecteur directeur : $\\vec{u}(-3, 5)$.',
+        viz: { lines: [{ a: 5, b: 3, c: -14, color: '#4f46e5', label: '(D)' }], vectors: [{ x0: 4, y0: -2, dx: -3, dy: 5, color: '#f59e0b' }] }
+      },
+      {
+        id: 'q7',
+        theme: 'Positions relatives',
+        question: 'Quelle est la position relative des droites $(D_1) : 2x - 4y + 1 = 0$ et $(D_2) : -x + 2y + 3 = 0$ ?',
+        options: ['Strictement parallèles', 'Confondues', 'Sécantes en un point', 'Perpendiculaires'],
+        correctIndex: 0,
+        explanation: 'Les vecteurs directeurs sont colinéaires mais les constantes ne sont pas proportionnelles : droites strictement parallèles.',
+        viz: { lines: [{ a: 2, b: -4, c: 1, color: '#4f46e5', label: 'D1' }, { a: -1, b: 2, c: 3, color: '#06b6d4', label: 'D2' }] }
+      },
+      {
+        id: 'q8',
+        theme: 'Intersection',
+        question: 'Quel est le point d\'intersection des droites $(D_1) : x + y - 5 = 0$ et $(D_2) : x - y - 1 = 0$ ?',
+        options: ['$(3, 2)$', '$(2, 3)$', '$(4, 1)$', '$(1, 4)$'],
+        correctIndex: 0,
+        explanation: 'En additionnant : $2x - 6 = 0 \\implies x = 3$, puis $y = 2$.',
+        viz: { lines: [{ a: 1, b: 1, c: -5, color: '#4f46e5', label: 'D1' }, { a: 1, b: -1, c: -1, color: '#06b6d4', label: 'D2' }], points: [{ x: 3, y: 2, color: '#f43f5e', label: 'I' }] }
+      },
+      {
+        id: 'q9',
+        theme: 'Pente',
+        question: 'Quel est le coefficient directeur (la pente) de la droite $(D) : 4x + 2y - 6 = 0$ ?',
+        options: ['$-2$', '$2$', '$-4$', '$\\frac{1}{2}$'],
+        correctIndex: 0,
+        explanation: '$2y = -4x + 6 \\iff y = -2x + 3$. La pente est $-2$.',
+        viz: { lines: [{ a: 4, b: 2, c: -6, color: '#4f46e5', label: '(D)' }], points: [{ x: 0, y: 3, color: '#10b981', label: '(0,3)' }] }
+      },
+      {
+        id: 'q10',
+        theme: 'Paramètre m',
+        question: 'Pour quelle valeur du réel $m$ les droites $(D_1) : mx - 2y + 3 = 0$ et $(D_2) : 3x + y - 1 = 0$ sont-elles parallèles ?',
+        options: ['$m = -6$', '$m = 6$', '$m = -\\frac{3}{2}$', '$m = \\frac{2}{3}$'],
+        correctIndex: 0,
+        explanation: '$\\det(\\vec{u}_1, \\vec{u}_2) = (2)(3) - (m)(-1) = 6 + m = 0 \\implies m = -6$.',
+        viz: { lines: [{ a: -6, b: -2, c: 3, color: '#4f46e5', label: 'D1' }, { a: 3, b: 1, c: -1, color: '#06b6d4', label: 'D2' }] }
+      }
+    ];
+
+    // =========================================================================
+    // 2. DEFAULT SVG AVATAR & STORAGE
+    // =========================================================================
+    const DEFAULT_AVATAR_SVG =
+      'data:image/svg+xml;utf8,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80">
+          <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>
+          <rect width="80" height="80" rx="40" fill="url(#g)"/>
+          <circle cx="40" cy="31" r="13" fill="#ffffff" fill-opacity="0.92"/>
+          <path d="M16 70c4-14 14-21 24-21s20 7 24 21" fill="#ffffff" fill-opacity="0.92"/>
+        </svg>`
+      );
+
+    const STORAGE_KEY = 'trivia_droite_tc_v2';
+    const THEME_KEY = 'trivia_droite_tc_theme_v2';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return {
+            name: 'Élève TC',
+            avatar: DEFAULT_AVATAR_SVG,
+            bestScore: 0,
+            currentStreak: 0,
+            bestStreak: 0,
+            totalCorrect: 0,
+            totalAnswered: 0
+          };
+        }
+        const parsed = JSON.parse(raw);
+        return {
+          name: parsed.name || 'Élève TC',
+          avatar: parsed.avatar || DEFAULT_AVATAR_SVG,
+          bestScore: parsed.bestScore || 0,
+          currentStreak: parsed.currentStreak || 0,
+          bestStreak: parsed.bestStreak || 0,
+          totalCorrect: parsed.totalCorrect || 0,
+          totalAnswered: parsed.totalAnswered || 0
+        };
+      } catch {
+        return {
+          name: 'Élève TC',
+          avatar: DEFAULT_AVATAR_SVG,
+          bestScore: 0,
+          currentStreak: 0,
+          bestStreak: 0,
+          totalCorrect: 0,
+          totalAnswered: 0
+        };
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profileStats)); } catch {}
+    }
+
+    let profileStats = loadState();
+
+    // =========================================================================
+    // 3. UI HELPERS & KATEX
+    // =========================================================================
+    function renderMath(el) {
+      if (!el || typeof renderMathInElement !== 'function') return;
+      renderMathInElement(el, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function applyTheme(dark) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+      try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch {}
+    }
+
+    function syncProfileAndStatsUI() {
+      const src = profileStats.avatar || DEFAULT_AVATAR_SVG;
+      document.getElementById('headerAvatarImg').src = src;
+      document.getElementById('lobbyAvatarImg').src = src;
+      document.getElementById('headerUserName').textContent = profileStats.name;
+      document.getElementById('profileNameInput').value = profileStats.name;
+
+      const acc = profileStats.totalAnswered > 0
+        ? Math.round((profileStats.totalCorrect / profileStats.totalAnswered) * 100)
+        : 0;
+
+      document.getElementById('headerBestScore').textContent = profileStats.bestScore;
+      document.getElementById('lobbyBestScore').textContent = profileStats.bestScore;
+      document.getElementById('lobbyCurrentStreak').textContent = `${profileStats.currentStreak}×`;
+      document.getElementById('lobbyBestStreak').textContent = `${profileStats.bestStreak}×`;
+      document.getElementById('lobbyAccuracy').textContent = `${acc}%`;
+
+      document.getElementById('modalBestScore').textContent = profileStats.bestScore;
+      document.getElementById('modalCurrentStreak').textContent = `${profileStats.currentStreak}×`;
+      document.getElementById('modalBestStreak').textContent = `${profileStats.bestStreak}×`;
+      document.getElementById('modalTotalAnswered').textContent = profileStats.totalAnswered;
+    }
+
+    function switchTab(tab) {
+      const isTrivia = tab === 'trivia';
+      document.getElementById('triviaSection').classList.toggle('hidden', !isTrivia);
+      document.getElementById('calculatorSection').classList.toggle('hidden', isTrivia);
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        if (window.innerWidth >= 768) {
+          btn.className = active
+            ? 'nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm'
+            : 'nav-tab px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+        } else {
+          btn.className = active
+            ? 'nav-tab flex-1 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+            : 'nav-tab flex-1 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200';
+        }
+      });
+
+      if (!isTrivia) {
+        computeLine();
+        renderMath(document.getElementById('calculatorSection'));
+      }
+    }
+
+    function showTriviaView(viewId) {
+      ['lobbyView', 'quizView', 'summaryView'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. SVG COORDINATE PLANE RENDERER (Shared by Trivia & Calculator)
+    // =========================================================================
+    function drawPlane(svgId, viz, legendId = null) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      svg.innerHTML = '';
+      const ns = 'http://www.w3.org/2000/svg';
+      const addEl = (tag, attrs) => {
+        const el = document.createElementNS(ns, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        svg.appendChild(el);
+        return el;
+      };
+
+      for (let i = -6; i <= 6; i++) {
+        const isAxis = i === 0;
+        addEl('line', {
+          x1: i, y1: -6, x2: i, y2: 6,
+          stroke: isAxis ? '#64748b' : '#cbd5e1',
+          'stroke-opacity': isAxis ? '0.85' : '0.35',
+          'stroke-width': isAxis ? '0.07' : '0.035'
+        });
+        addEl('line', {
+          x1: -6, y1: i, x2: 6, y2: i,
+          stroke: isAxis ? '#64748b' : '#cbd5e1',
+          'stroke-opacity': isAxis ? '0.85' : '0.35',
+          'stroke-width': isAxis ? '0.07' : '0.035'
+        });
+      }
+
+      const labels = [];
+      if (viz && Array.isArray(viz.lines)) {
+        viz.lines.forEach(line => {
+          const { a, b, c, color, label } = line;
+          let x1, y1, x2, y2;
+          if (Math.abs(b) > 1e-6) {
+            x1 = -7; y1 = -((-c - a * x1) / b);
+            x2 = 7;  y2 = -((-c - a * x2) / b);
+          } else if (Math.abs(a) > 1e-6) {
+            x1 = -c / a; y1 = -7;
+            x2 = -c / a; y2 = 7;
+          }
+          if (x1 !== undefined) {
+            addEl('line', { x1, y1, x2, y2, stroke: color || '#4f46e5', 'stroke-width': '0.14', 'stroke-linecap': 'round' });
+            if (label) labels.push(label);
+          }
+        });
+      }
+
+      if (viz && Array.isArray(viz.vectors)) {
+        viz.vectors.forEach(v => {
+          const x0 = v.x0, y0 = -v.y0;
+          const x1 = v.x0 + v.dx, y1 = -(v.y0 + v.dy);
+          addEl('line', { x1: x0, y1: y0, x2: x1, y2: y1, stroke: v.color || '#f59e0b', 'stroke-width': '0.13' });
+          addEl('circle', { cx: x1, cy: y1, r: '0.24', fill: v.color || '#f59e0b' });
+        });
+      }
+
+      if (viz && Array.isArray(viz.points)) {
+        viz.points.forEach(p => {
+          addEl('circle', { cx: p.x, cy: -p.y, r: '0.27', fill: p.color || '#f43f5e', stroke: '#ffffff', 'stroke-width': '0.07' });
+          const t = addEl('text', { x: p.x + 0.35, y: -p.y - 0.35, fill: p.color || '#f43f5e', 'font-size': '0.72', 'font-weight': 'bold' });
+          t.textContent = p.label || '';
+        });
+      }
+
+      if (legendId) {
+        document.getElementById(legendId).textContent = labels.join(' • ');
+      }
+    }
+
+    // =========================================================================
+    // 5. TRIVIA ENGINE
+    // =========================================================================
+    let session = {
+      questions: [],
+      index: 0,
+      score: 0,
+      sessionStreak: 0,
+      bestSessionStreak: 0,
+      correctCount: 0,
+      targeted: false,
+      timerEnabled: true,
+      timeLeft: 30,
+      timerId: null,
+      answered: false,
+      results: []
+    };
+
+    function startTrivia(pool, targeted = false) {
+      clearInterval(session.timerId);
+      const shuffle = document.getElementById('shuffleToggle').checked;
+      const qs = shuffle ? [...pool].sort(() => Math.random() - 0.5) : [...pool];
+
+      session = {
+        questions: qs,
+        index: 0,
+        score: 0,
+        sessionStreak: 0,
+        bestSessionStreak: 0,
+        correctCount: 0,
+        targeted,
+        timerEnabled: document.getElementById('timerToggle').checked,
+        timeLeft: 30,
+        timerId: null,
+        answered: false,
+        results: []
+      };
+
+      switchTab('trivia');
+      showTriviaView('quizView');
+      renderTriviaQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(session.timerId);
+      const box = document.getElementById('timerBox');
+      if (!session.timerEnabled) {
+        box.textContent = '∞';
+        return;
+      }
+      session.timeLeft = 30;
+      box.textContent = '30s';
+      box.className = 'px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono font-bold text-sm min-w-[68px] text-center';
+
+      session.timerId = setInterval(() => {
+        session.timeLeft -= 1;
+        box.textContent = `${Math.max(0, session.timeLeft)}s`;
+        if (session.timeLeft <= 0) {
+          clearInterval(session.timerId);
+          answerTrivia(-1, true);
+        }
+      }, 1000);
+    }
+
+    function renderTriviaQuestion() {
+      const q = session.questions[session.index];
+      session.answered = false;
+
+      document.getElementById('qCounterBadge').textContent = `Q ${session.index + 1}/${session.questions.length}`;
+      document.getElementById('qThemeBadge').textContent = q.theme;
+      document.getElementById('hudScore').textContent = session.score;
+      document.getElementById('hudStreak').textContent = `${profileStats.currentStreak}×`;
+      document.getElementById('progressBar').style.width = `${((session.index + 1) / session.questions.length) * 100}%`;
+      document.getElementById('targetedIndicator').classList.toggle('hidden', !session.targeted);
+
+      const qEl = document.getElementById('questionText');
+      qEl.textContent = q.question;
+      renderMath(qEl);
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:border-indigo-500 flex items-center gap-3.5';
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center font-mono font-bold text-xs shrink-0">${letters[i]}</span>
+          <span class="font-medium text-sm sm:text-base">${opt}</span>
+        `;
+        btn.addEventListener('click', () => answerTrivia(i, false));
+        grid.appendChild(btn);
+      });
+      renderMath(grid);
+
+      document.getElementById('feedbackPanel').classList.add('hidden');
+      startTimer();
+    }
+
+    function answerTrivia(selectedIndex, timedOut) {
+      if (session.answered) return;
+      session.answered = true;
+      clearInterval(session.timerId);
+
+      const q = session.questions[session.index];
+      const isCorrect = selectedIndex === q.correctIndex;
+
+      const buttons = Array.from(document.getElementById('optionsGrid').children);
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        if (i === q.correctIndex) {
+          btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 flex items-center gap-3.5';
+        } else if (i === selectedIndex) {
+          btn.className = 'option-btn w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/60 flex items-center gap-3.5';
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      let gained = 0;
+      profileStats.totalAnswered += 1;
+      if (isCorrect) {
+        session.correctCount += 1;
+        session.sessionStreak += 1;
+        session.bestSessionStreak = Math.max(session.bestSessionStreak, session.sessionStreak);
+        profileStats.currentStreak += 1;
+        profileStats.bestStreak = Math.max(profileStats.bestStreak, profileStats.currentStreak);
+        profileStats.totalCorrect += 1;
+        const bonus = session.timerEnabled ? Math.round(session.timeLeft * 2) : 20;
+        gained = 100 + bonus + (profileStats.currentStreak - 1) * 15;
+        session.score += gained;
+      } else {
+        session.sessionStreak = 0;
+        profileStats.currentStreak = 0;
+      }
+
+      if (session.score > profileStats.bestScore) {
+        profileStats.bestScore = session.score;
+      }
+      saveState();
+      syncProfileAndStatsUI();
+
+      document.getElementById('hudScore').textContent = session.score;
+      document.getElementById('hudStreak').textContent = `${profileStats.currentStreak}×`;
+
+      session.results.push({ question: q, selectedIndex, isCorrect, timedOut, gained });
+
+      const banner = document.getElementById('feedbackBanner');
+      if (isCorrect) {
+        banner.className = 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200 font-bold';
+        banner.textContent = `✓ Correct ! +${gained} pts`;
+      } else if (timedOut) {
+        banner.className = 'p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200 font-bold';
+        banner.textContent = '⏱ Temps écoulé !';
+      } else {
+        banner.className = 'p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/70 border border-rose-300 dark:border-rose-700 text-rose-800 dark:text-rose-200 font-bold';
+        banner.textContent = '✕ Réponse incorrecte.';
+      }
+
+      const expEl = document.getElementById('explanationText');
+      expEl.textContent = q.explanation;
+      renderMath(expEl);
+
+      document.getElementById('nextQuestionBtn').textContent =
+        session.index + 1 < session.questions.length ? 'Question suivante →' : 'Voir le bilan →';
+
+      drawPlane('quizPlaneSvg', q.viz, 'vizLegend');
+      document.getElementById('feedbackPanel').classList.remove('hidden');
+    }
+
+    function finishTrivia() {
+      const total = session.results.length;
+      const acc = total > 0 ? Math.round((session.correctCount / total) * 100) : 0;
+
+      document.getElementById('sumScore').textContent = session.score;
+      document.getElementById('sumAccuracy').textContent = `${acc}%`;
+      document.getElementById('sumStreak').textContent = `${session.bestSessionStreak}×`;
+      document.getElementById('sumCorrect').textContent = `${session.correctCount}/${total}`;
+
+      const missed = session.results.filter(r => !r.isCorrect);
+      document.getElementById('replayMissedBtn').classList.toggle('hidden', missed.length === 0);
+
+      const list = document.getElementById('reviewList');
+      list.innerHTML = '';
+      session.results.forEach((r, i) => {
+        const userAns = r.timedOut ? 'Temps écoulé' : (r.question.options[r.selectedIndex] || '—');
+        const correctAns = r.question.options[r.question.correctIndex];
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border ${r.isCorrect ? 'border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-rose-200 dark:border-rose-900 bg-rose-50/40 dark:bg-rose-950/20'} space-y-1`;
+        card.innerHTML = `
+          <div class="text-xs font-bold ${r.isCorrect ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+            ${r.isCorrect ? '✓' : '✕'} Q${i + 1} • ${r.question.theme}
+          </div>
+          <div class="text-sm font-semibold">${r.question.question}</div>
+          <div class="text-xs text-slate-600 dark:text-slate-300">
+            Ta réponse : <strong>${userAns}</strong> • Bonne réponse : <strong class="text-emerald-600 dark:text-emerald-400">${correctAns}</strong>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+      renderMath(list);
+      showTriviaView('summaryView');
+    }
+
+    // =========================================================================
+    // 6. LINE CALCULATOR (Cartesian GCD + Parametric + Determinant Steps)
+    // =========================================================================
+    let calcMode = 'pointVec'; // 'pointVec' | 'twoPoints'
+
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a || 1;
+    }
+
+    function formatSigned(val, variable = '', isFirst = false) {
+      const rounded = Math.round(val * 1000) / 1000;
+      const absStr = `${Math.abs(rounded)}`;
+      if (rounded === 0) return '';
+      if (isFirst) {
+        return rounded < 0 ? `-${absStr}${variable}` : `${absStr}${variable}`;
+      }
+      return rounded < 0 ? ` - ${absStr}${variable}` : ` + ${absStr}${variable}`;
+    }
+
+    function formatCoeffTerm(coeff, variable, isFirst) {
+      const r = Math.round(coeff * 1000) / 1000;
+      if (r === 0) return '';
+      const sign = r < 0 ? (isFirst ? '-' : ' - ') : (isFirst ? '' : ' + ');
+      const absVal = Math.abs(r);
+      const numStr = absVal === 1 ? '' : `${absVal}`;
+      return `${sign}${numStr}${variable}`;
+    }
+
+    function computeLine() {
+      const errEl = document.getElementById('calcError');
+      errEl.classList.add('hidden');
+
+      let xA, yA, ux, uy, xB, yB;
+      if (calcMode === 'pointVec') {
+        xA = parseFloat(document.getElementById('pv_xA').value);
+        yA = parseFloat(document.getElementById('pv_yA').value);
+        ux = parseFloat(document.getElementById('pv_ux').value);
+        uy = parseFloat(document.getElementById('pv_uy').value);
+        if ([xA, yA, ux, uy].some(Number.isNaN)) {
+          errEl.textContent = 'Veuillez saisir des nombres valides.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (ux === 0 && uy === 0) {
+          errEl.textContent = 'Le vecteur directeur doit être non nul.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      } else {
+        xA = parseFloat(document.getElementById('tp_xA').value);
+        yA = parseFloat(document.getElementById('tp_yA').value);
+        xB = parseFloat(document.getElementById('tp_xB').value);
+        yB = parseFloat(document.getElementById('tp_yB').value);
+        if ([xA, yA, xB, yB].some(Number.isNaN)) {
+          errEl.textContent = 'Veuillez saisir des nombres valides.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        ux = xB - xA;
+        uy = yB - yA;
+        if (ux === 0 && uy === 0) {
+          errEl.textContent = 'Les points A et B doivent être distincts.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+
+      // Cartesian coefficients from det(AM, u) = (x - xA)*uy - (y - yA)*ux = 0
+      let a = uy;
+      let b = -ux;
+      let c = -(a * xA + b * yA);
+
+      // Simplify by GCD if all are integers
+      const allInt = [a, b, c].every(v => Number.isInteger(Math.round(v * 1000) / 1000));
+      let g = 1;
+      if (allInt) {
+        g = gcd(gcd(a, b), c);
+        a = a / g;
+        b = b / g;
+        c = c / g;
+      }
+
+      // Normalize leading sign for clean display
+      if (a < 0 || (a === 0 && b < 0)) {
+        a = -a;
+        b = -b;
+        c = -c;
+      }
+
+      const termA = formatCoeffTerm(a, 'x', true);
+      const termB = formatCoeffTerm(b, 'y', !termA);
+      const termC = formatSigned(c, '', !termA && !termB);
+      const eqStr = `${termA}${termB}${termC} = 0`;
+
+      const px = `${xA}${ux >= 0 ? ' + ' : ' - '}${Math.abs(ux)}t`;
+      const py = `${yA}${uy >= 0 ? ' + ' : ' - '}${Math.abs(uy)}t`;
+
+      document.getElementById('calcCartesian').textContent = eqStr;
+      document.getElementById('calcDirVec').textContent =
+        calcMode === 'twoPoints'
+          ? `Vecteur directeur AB(${ux}, ${uy}) • PGCD = ${g}`
+          : `Vecteur directeur u(${ux}, ${uy}) • PGCD = ${g}`;
+
+      document.getElementById('calcParametric').innerHTML = `x = ${px}<br/>y = ${py} &nbsp; (t ∈ ℝ)`;
+
+      const stepsEl = document.getElementById('calcSteps');
+      stepsEl.innerHTML =
+        calcMode === 'twoPoints'
+          ? `1. $\\overrightarrow{AB} = (${xB} - ${xA},\\, ${yB} - ${yA}) = (${ux},\\, ${uy})$. ` +
+            `2. $\\det(\\overrightarrow{AM}, \\overrightarrow{AB}) = (x - ${xA})(${uy}) - (y - ${yA})(${ux}) = 0$. ` +
+            `3. Après simplification (PGCD $= ${g}$) : $${eqStr}$.`
+          : `1. $\\det(\\overrightarrow{AM}, \\vec{u}) = (x - ${xA})(${uy}) - (y - ${yA})(${ux}) = 0$. ` +
+            `2. En développant et simplifiant (PGCD $= ${g}$) : $${eqStr}$.`;
+      renderMath(stepsEl);
+
+      const points = [{ x: xA, y: yA, color: '#4f46e5', label: 'A' }];
+      if (calcMode === 'twoPoints') {
+        points.push({ x: xB, y: yB, color: '#f59e0b', label: 'B' });
+      }
+      drawPlane(
+        'calcPlaneSvg',
+        {
+          lines: [{ a, b, c, color: '#06b6d4', label: eqStr }],
+          vectors: [{ x0: xA, y0: yA, dx: ux, dy: uy, color: '#f59e0b' }],
+          points
+        },
+        'calcVizInfo'
+      );
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        applyTheme(!document.documentElement.classList.contains('dark'));
+      });
+
+      syncProfileAndStatsUI();
+
+      // Tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('openCalcFromLobbyBtn').addEventListener('click', () => switchTab('calculator'));
+
+      // Avatar import via FileReader
+      document.getElementById('avatarFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          profileStats.avatar = reader.result;
+          saveState();
+          syncProfileAndStatsUI();
+          showToast('Avatar importé et sauvegardé.');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('resetAvatarBtn').addEventListener('click', () => {
+        profileStats.avatar = DEFAULT_AVATAR_SVG;
+        document.getElementById('avatarFileInput').value = '';
+        saveState();
+        syncProfileAndStatsUI();
+        showToast('Avatar réinitialisé.');
+      });
+
+      document.getElementById('profileNameInput').addEventListener('input', (e) => {
+        profileStats.name = e.target.value.trim() || 'Élève TC';
+        saveState();
+        document.getElementById('headerUserName').textContent = profileStats.name;
+      });
+
+      // Trivia buttons
+      document.getElementById('startQuizBtn').addEventListener('click', () => startTrivia(QUESTIONS, false));
+      document.getElementById('startTargetedBtn').addEventListener('click', () => startTrivia(QUESTIONS, true));
+      document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+        if (session.index + 1 < session.questions.length) {
+          session.index += 1;
+          renderTriviaQuestion();
+        } else {
+          finishTrivia();
+        }
+      });
+      document.getElementById('quitQuizBtn').addEventListener('click', () => {
+        clearInterval(session.timerId);
+        showTriviaView('lobbyView');
+      });
+      document.getElementById('homeLogoBtn').addEventListener('click', () => {
+        clearInterval(session.timerId);
+        switchTab('trivia');
+        showTriviaView('lobbyView');
+      });
+      document.getElementById('playAgainBtn').addEventListener('click', () => startTrivia(QUESTIONS, session.targeted));
+      document.getElementById('replayMissedBtn').addEventListener('click', () => {
+        const missed = session.results.filter(r => !r.isCorrect).map(r => r.question);
+        startTrivia(missed, true);
+      });
+      document.getElementById('backLobbyBtn').addEventListener('click', () => showTriviaView('lobbyView'));
+
+      // Calculator mode & inputs
+      document.getElementById('modePointVecBtn').addEventListener('click', () => {
+        calcMode = 'pointVec';
+        document.getElementById('formPointVec').classList.remove('hidden');
+        document.getElementById('formTwoPoints').classList.add('hidden');
+        document.getElementById('modePointVecBtn').className = 'calc-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+        document.getElementById('modeTwoPointsBtn').className = 'calc-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300';
+        computeLine();
+      });
+
+      document.getElementById('modeTwoPointsBtn').addEventListener('click', () => {
+        calcMode = 'twoPoints';
+        document.getElementById('formTwoPoints').classList.remove('hidden');
+        document.getElementById('formPointVec').classList.add('hidden');
+        document.getElementById('modeTwoPointsBtn').className = 'calc-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-sm';
+        document.getElementById('modePointVecBtn').className = 'calc-mode-btn px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300';
+        computeLine();
+      });
+
+      document.querySelectorAll('.calc-input').forEach(inp => {
+        inp.addEventListener('input', computeLine);
+      });
+
+      // Stats modal
+      const modal = document.getElementById('statsModal');
+      document.getElementById('statsModalBtn').addEventListener('click', () => modal.classList.remove('hidden'));
+      document.getElementById('closeStatsBtn').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('closeStatsBtn2').addEventListener('click', () => modal.classList.add('hidden'));
+      document.getElementById('resetStatsBtn').addEventListener('click', () => {
+        profileStats.bestScore = 0;
+        profileStats.currentStreak = 0;
+        profileStats.bestStreak = 0;
+        profileStats.totalCorrect = 0;
+        profileStats.totalAnswered = 0;
+        saveState();
+        syncProfileAndStatsUI();
+        showToast('Statistiques réinitialisées.');
+      });
+
+      document.getElementById('toastClose').addEventListener('click', () => {
+        document.getElementById('toastBanner').classList.add('hidden');
+      });
+
+      setTimeout(() => renderMath(document.getElementById('triviaSection')), 150);
+    });
+  </script>
+</body>
+</html>
